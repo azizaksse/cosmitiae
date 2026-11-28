@@ -28,7 +28,7 @@ self.addEventListener("fetch", (e) => {
   if (sameOrigin && url.pathname.startsWith("/admin")) return;
 
   if (url.pathname.endsWith("/api/storefront")) {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
+    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req).then((hit) => hit || Response.error())));
     return;
   }
   if (url.pathname.startsWith("/api/")) return;
@@ -51,7 +51,7 @@ self.addEventListener("fetch", (e) => {
   if (!cacheable) return;
   e.respondWith(caches.open(VERSION).then((c) => c.match(req).then((hit) => {
     if (hit && sameOrigin && url.pathname.startsWith("/assets/")) return hit; // hashed build file
-    const net = fetch(req).then((res) => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; }).catch(() => hit);
+    const net = fetch(req).then((res) => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; }).catch(() => hit || Response.error());
     return hit || net;
   })));
 });
