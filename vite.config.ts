@@ -11,6 +11,11 @@ import { readFileSync } from "node:fs";
  */
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
+  // `npm run dev`: use the dev deployment that `convex dev` wrote to .env.local (never in builds).
+  if (mode === "development") {
+    env.CONVEX_URL ||= env.VITE_CONVEX_URL || "";
+    env.CONVEX_SITE_URL ||= env.VITE_CONVEX_SITE_URL || "";
+  }
   return {
     plugins: [react(), serviceWorker(), earlyCatalog(env.CONVEX_SITE_URL || ""), earlyPixel(env.FB_PIXEL_ID || ""), siteMeta(env.SITE_URL || "")],
     define: {
