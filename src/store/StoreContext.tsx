@@ -21,9 +21,9 @@ const StoreCtx = createContext<Ctx | null>(null);
 export function useStore() { const c = useContext(StoreCtx); if (!c) throw new Error("useStore outside StoreProvider"); return c; }
 
 export function useLang() {
-  const [lang, setLangState] = useState<Lang>(() => lsGet<Lang | null>("ronaq_lang", null) || DEFAULT_LANG);
+  const [lang, setLangState] = useState<Lang>(() => lsGet<Lang | null>("melanias_lang", null) || DEFAULT_LANG);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; }, [lang]);
-  const setLang = useCallback((l: Lang) => { lsSet("ronaq_lang", l); setLangState(l); }, []);
+  const setLang = useCallback((l: Lang) => { lsSet("melanias_lang", l); setLangState(l); }, []);
   return [lang, setLang] as const;
 }
 
@@ -34,7 +34,7 @@ export function StoreProvider({ children, loading, failed }: { children: ReactNo
   useEffect(() => { loadStore(setData).then(setData, () => setError(true)); }, []);
   useEffect(() => { if (data) initPixels(data.store); }, [data]);
 
-  const [rawCart, setRawCart] = useState<CartLine[]>(() => lsGet<CartLine[]>("ronaq_cart", []));
+  const [rawCart, setRawCart] = useState<CartLine[]>(() => lsGet<CartLine[]>("melanias_cart", []));
   const [badgeBump, setBadgeBump] = useState(0);
   const [toastNode, setToastNode] = useState<ReactNode>(null);
   const [toastShow, setToastShow] = useState(false);
@@ -46,7 +46,7 @@ export function StoreProvider({ children, loading, failed }: { children: ReactNo
     const _tx = (o: any) => tx(o, lang);
     const product = (id: string) => data.products.find((p) => p.id === id || p.slug === id);
     const cart = rawCart.filter((l) => { const p = product(l.id); return p && p.inStock; });
-    const save = (c: CartLine[]) => { lsSet("ronaq_cart", c); setRawCart(c); setBadgeBump((n) => n + 1); };
+    const save = (c: CartLine[]) => { lsSet("melanias_cart", c); setRawCart(c); setBadgeBump((n) => n + 1); };
     /** Same rule as the server: commune override > wilaya override > zone default; null = not offered. */
     const quote = (code: string | number, commune: string, mode: Mode, subtotal: number) => {
       const w = wilaya(code); if (!w) return null;

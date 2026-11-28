@@ -18,9 +18,9 @@ const ContactPage = lazy(() => info().then((m) => ({ default: m.ContactPage })))
 const Thanks = lazy(() => import("./store/Thanks").then((m) => ({ default: m.Thanks })));
 
 const TITLES: Record<string, string> = {
-  "/": "رونق الحياة · بارافارماسي للمرأة — الدفع عند الاستلام",
-  "/cart": "السلة · رونق الحياة",
-  "/merci": "شكراً · رونق الحياة",
+  "/": "Melanias Cosmetics · تجميل طبيعي — الدفع عند الاستلام",
+  "/cart": "السلة · Melanias Cosmetics",
+  "/merci": "شكراً · Melanias Cosmetics",
 };
 
 function Titled({ children }: { children: ReactNode }) {

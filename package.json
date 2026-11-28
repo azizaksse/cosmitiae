@@ -1,7 +1,7 @@
 {
-  "name": "ronaq-el-hayat",
+  "name": "melanias-cosmetics",
   "version": "1.0.0",
-  "description": "Ronaq El Hayat — COD parapharmacy store + admin on Convex",
+  "description": "Melanias Cosmetics — Natural skincare COD store + admin on Convex",
   "scripts": {
     "dev": "run-p -r dev:backend dev:frontend",
     "dev:backend": "convex dev",

@@ -13,14 +13,14 @@ export function Thanks() {
   const { t, tx, money, fill, lang, data, product, clearCart } = useStore();
   const waLink = useWaLink();
   const [params] = useSearchParams(), n = params.get("n");
-  const o = useMemo(() => lsGet<LastOrder | null>("ronaq_last_order", null), []);
+  const o = useMemo(() => lsGet<LastOrder | null>("melanias_last_order", null), []);
   const valid = !!o && (!n || o.number === n);
   useReveal([valid]);
 
   useEffect(() => {
     if (!valid || !o) return;
     if (o.page && /cart/.test(o.page)) clearCart();
-    if (!ssGet("ronaq_tracked_" + o.number, false)) { track("Lead", { value: o.total, ids: o.items.map((l) => l.productId || ""), eventID: o.number + "-Lead" }); ssSet("ronaq_tracked_" + o.number, true); }
+    if (!ssGet("melanias_tracked_" + o.number, false)) { track("Lead", { value: o.total, ids: o.items.map((l) => l.productId || ""), eventID: o.number + "-Lead" }); ssSet("melanias_tracked_" + o.number, true); }
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const colors = ["#E7B7B9", "#B23A5E", "#BFD3CA", "#E8D2B0"], petals: HTMLElement[] = [];
     for (let i = 0; i < 26; i++) {

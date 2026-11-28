@@ -74,7 +74,7 @@ function Footer() {
         <div className="col"><Link className="logo" to="/" style={{ color: "#fff", display: 'flex', alignItems: 'center' }}><Logo s={56} /></Link><span className="c" style={{ lineHeight: 1.7, maxWidth: 320 }}>{t.about}</span></div>
         <div className="col"><b>{t.fShop}</b>{data.categories.filter((c) => !c.parent).slice(0, 5).map((c) => <Link key={c.slug} to={"/?cat=" + encodeURIComponent(c.slug) + "#catalog"}>{tx(c.name)}</Link>)}</div>
         <div className="col"><b>{t.fHelp}</b><Link to="/#how">{t.fHow}</Link><Link to="/delivery">{n.delivery}</Link><Link to="/returns">{n.returns}</Link><Link to="/faq">{n.faq}</Link><Link to="/cart">{t.cart}</Link></div>
-        <div className="col"><b>{t.fContact}</b><Link to="/contact">{n.contact}</Link><a href={"tel:" + cleanPhone(S.phone)} dir="ltr" style={{ alignSelf: "flex-start" }}>{S.phone}</a>{wa && <a href={"https://wa.me/" + wa} target="_blank" rel="noopener">WhatsApp</a>}<Link to="/about">{n.about}</Link></div>
+        <div className="col"><b>{t.fContact}</b><Link to="/contact">{n.contact}</Link><a href={"tel:" + cleanPhone(S.phone)} dir="ltr" style={{ alignSelf: "flex-start" }}>{S.phone}</a>{wa && <a href={"https://wa.me/" + wa} target="_blank" rel="noopener">WhatsApp</a>}<a href="https://www.instagram.com/melany_bio21/" target="_blank" rel="noopener">Instagram</a><a href="mailto:mmelanybio@gmail.com">mmelanybio@gmail.com</a><Link to="/about">{n.about}</Link></div>
       </div>
       <div className="bot">
         <span>{t.disclaimer}</span>

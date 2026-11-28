@@ -71,8 +71,8 @@ export function Home() {
         </div>
       </div>
       <div className="stage up d2" aria-hidden="true" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <img src="/logo.png" alt="Ronaq El Hayat Logo" style={{ width: '100%', maxWidth: '400px', objectFit: 'contain', filter: 'drop-shadow(0 14px 24px rgba(0,55,11,0.15))' }} className="float" />
-        <Sparkle l="15%" t="19%" s={22} c="#D4A613" /><Sparkle l="80%" t="30%" s={16} c="#015112" cls="t2" /><Sparkle l="27%" t="75%" s={14} c="#B0880B" cls="t3" />
+        <img src="/logo.png" alt="Melanias Cosmetics Logo" style={{ width: '100%', maxWidth: '400px', objectFit: 'contain', filter: 'drop-shadow(0 14px 24px rgba(0,55,11,0.15))' }} className="float" />
+        <Sparkle l="15%" t="19%" s={22} c="#52B788" /><Sparkle l="80%" t="30%" s={16} c="#2D6A4F" cls="t2" /><Sparkle l="27%" t="75%" s={14} c="#74C69D" cls="t3" />
         <div className="badge floatB" style={{ left: "-5%", top: "60%" }}><span className="ic"><Icon n="cash" s={22} /></span><span><b>{t.badge1}</b><span className="muted">{t.badge1s}</span></span></div>
         <div className="badge float f3" style={{ right: "-5%", top: "15%" }}><span style={{ color: "var(--rose)" }}><Icon n="truck" s={22} /></span><b>{t.badge2}</b></div>
       </div>

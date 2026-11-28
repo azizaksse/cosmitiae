@@ -1,4 +1,4 @@
-# رونق الحياة — المنصة الكاملة (Convex)
+# Melanias Cosmetics — المنصة الكاملة (Convex)
 
 متجر بالدفع عند الاستلام + لوحة تحكم لإدارة الطلبات والتوصيل، مبنية على **Convex** (قاعدة بيانات + خادم) مع ربط **Yalidine / ZR Express / NOEST / EcoTrack** و **Meta Conversions API**.
 

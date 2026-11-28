@@ -20,13 +20,13 @@ export function communes(code: string | number) {
 
 declare const __BUILD_ID__: string;
 /** Stale-while-revalidate: show the last catalog instantly, always refetch it so admin edits show on the next load. */
-const CACHE_KEY = "ronaq_sf_" + (typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev");
+const CACHE_KEY = "melanias_sf_" + (typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev");
 export function loadStore(onFresh: (d: StoreData) => void): Promise<StoreData> {
   // Purge any old catalog keys from previous builds
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith("ronaq_sf_") && k !== CACHE_KEY) {
+      if (k && k.startsWith("melanias_sf_") && k !== CACHE_KEY) {
         localStorage.removeItem(k);
       }
     }

@@ -2,7 +2,7 @@
  * Vercel build: deploys the Convex backend first (when CONVEX_DEPLOY_KEY is set in Vercel),
  * then builds the site. Without the key, or if the backend deploy fails, it still builds the site
  * so the storefront never goes down because of the backend.
- * Get the key: Convex dashboard → qualified-axolotl-758 → Settings → Deploy key (Production).
+ * Get the key: Convex dashboard → (Melanias Cosmetics project) → Settings → Deploy key (Production).
  */
 import { execSync } from "node:child_process";
 

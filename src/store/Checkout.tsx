@@ -19,8 +19,8 @@ const OTHER = "__other";
 export function Checkout({ withQty, items }: { withQty?: boolean; items: (q: number) => CartLine[] }) {
   const S = useStore(), { t, lang, money, product, quote, data } = S;
   const navigate = useNavigate(), waLink = useWaLink();
-  const saved = useMemo(() => lsGet<Saved>("ronaq_customer", {}), []);
-  const draftId = useMemo(() => { const d = ssGet<string | null>("ronaq_draft", null) || "D" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); ssSet("ronaq_draft", d); return d; }, []);
+  const saved = useMemo(() => lsGet<Saved>("melanias_customer", {}), []);
+  const draftId = useMemo(() => { const d = ssGet<string | null>("melanias_draft", null) || "D" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); ssSet("melanias_draft", d); return d; }, []);
 
   const [name, setName] = useState(saved.name || "");
   const [phone, setPhone] = useState(saved.phone || "");
@@ -111,11 +111,11 @@ export function Checkout({ withQty, items }: { withQty?: boolean; items: (q: num
       mode, stopDeskCode: mode === "desk" ? desk || undefined : undefined, lang, draftId, website: "",
       items: lines.map((l) => ({ productId: l.id, qty: l.qty })), source: attribution(),
     };
-    lsSet("ronaq_customer", { name: body.name, phone: body.phone, wilaya: w.c, commune: body.commune, address: body.address });
+    lsSet("melanias_customer", { name: body.name, phone: body.phone, wilaya: w.c, commune: body.commune, address: body.address });
     (DEMO ? Promise.resolve(demoOrder() as PostResult) : post("/api/order", body)).then((r) => {
       if (!r || !r.ok) { const err: any = new Error((r && r.error) || "net"); err.field = r && r.field; throw err; }
       const order: LastOrder = { number: r.number, name: body.name, phone: body.phone, wilayaCode: w.c, commune: body.commune, address: body.address, mode, items: r.items, subtotal: r.subtotal, shipping: r.shipping, total: r.total, page: location.pathname, at: Date.now() };
-      lsSet("ronaq_last_order", order); ssDel("ronaq_draft");
+      lsSet("melanias_last_order", order); ssDel("melanias_draft");
       navigate("/merci?n=" + encodeURIComponent(r.number));
     }).catch((err) => {
       setSending(false);

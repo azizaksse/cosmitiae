@@ -17,6 +17,7 @@ import type * as crons from "../crons.js";
 import type * as customers from "../customers.js";
 import type * as dispatch from "../dispatch.js";
 import type * as http from "../http.js";
+import type * as importCatalog from "../importCatalog.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_carriers_ecotrack from "../lib/carriers/ecotrack.js";
 import type * as lib_carriers_index from "../lib/carriers/index.js";
@@ -53,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   customers: typeof customers;
   dispatch: typeof dispatch;
   http: typeof http;
+  importCatalog: typeof importCatalog;
   "lib/auth": typeof lib_auth;
   "lib/carriers/ecotrack": typeof lib_carriers_ecotrack;
   "lib/carriers/index": typeof lib_carriers_index;

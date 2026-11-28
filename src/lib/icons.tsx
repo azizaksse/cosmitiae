@@ -31,7 +31,7 @@ export function Icon({ n, s = 22, className }: { n: IconName; s?: number; classN
 
 export function Logo({ s }: { s: number }) {
   // logo.png is a wide landscape image (~2.5:1 ratio)
-  return <img src="/logo.png" alt="رونق الحياة" height={s} width={Math.round(s * 2.5)} style={{ objectFit: 'contain', display: 'block' }} />;
+  return <img src="/logo.png" alt="Melanias Cosmetics" height={s} width={Math.round(s * 2.5)} style={{ objectFit: 'contain', display: 'block' }} />;
 }
 
 export function Sparkle({ l, t, s, c, cls = "" }: { l: string; t: string; s: number; c: string; cls?: string }) {
@@ -47,8 +47,8 @@ export function Pattern() {
     <svg className="pat" aria-hidden="true">
       <defs>
         <pattern id="zl" width="48" height="48" patternUnits="userSpaceOnUse">
-          <rect x="14" y="14" width="20" height="20" fill="none" stroke="#D4A613" strokeOpacity=".15" />
-          <rect x="14" y="14" width="20" height="20" fill="none" stroke="#D4A613" strokeOpacity=".15" transform="rotate(45 24 24)" />
+          <rect x="14" y="14" width="20" height="20" fill="none" stroke="#52B788" strokeOpacity=".15" />
+          <rect x="14" y="14" width="20" height="20" fill="none" stroke="#52B788" strokeOpacity=".15" transform="rotate(45 24 24)" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#zl)" />

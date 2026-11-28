@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
 function earlyCatalog(site: string): Plugin {
   const s = site.replace(/\/+$/, "");
   return {
-    name: "ronaq-early-catalog",
+    name: "melanias-early-catalog",
     transformIndexHtml() {
       if (!s) return [];
       return [
@@ -50,7 +50,7 @@ function earlyCatalog(site: string): Plugin {
 function earlyPixel(id: string): Plugin {
   const px = id.replace(/\D/g, "");
   return {
-    name: "ronaq-early-pixel",
+    name: "melanias-early-pixel",
     transformIndexHtml() {
       if (!px) return [];
       return [
@@ -65,7 +65,7 @@ const PAGES = ["/", "/cart", "/delivery", "/returns", "/faq", "/contact", "/abou
 function siteMeta(site: string): Plugin {
   const url = site.replace(/\/+$/, "");
   return {
-    name: "ronaq-site-meta",
+    name: "melanias-site-meta",
     transformIndexHtml(html) {
       if (!url) return html.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, "");
       return html.replace(/%SITE_URL%/g, url);
@@ -85,12 +85,12 @@ function siteMeta(site: string): Plugin {
 /** Emit sw.js with a version derived from the build so every deploy refreshes phone caches. */
 function serviceWorker(): Plugin {
   return {
-    name: "ronaq-sw",
+    name: "melanias-sw",
     apply: "build",
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle);
       const shell = files.filter((f) => /^assets\/index-.*\.(js|css)$/.test(f)).map((f) => "/" + f);
-      const version = "ronaq-" + createHash("sha1").update(files.sort().join("|")).digest("hex").slice(0, 10);
+      const version = "melanias-" + createHash("sha1").update(files.sort().join("|")).digest("hex").slice(0, 10);
       const src = readFileSync("src/sw.js", "utf8")
         .replace('"__VERSION__"', JSON.stringify(version))
         .replace(/\[\s*"__SHELL__"\s*\]/, JSON.stringify(["/", ...shell]));

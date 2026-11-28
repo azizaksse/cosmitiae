@@ -18,14 +18,14 @@ const VIEWS: Record<string, (p: { extra: Record<string, string> | null }) => Rea
 const TABS: [string, IconName, string][] = [["dash", "grid", "view"], ["orders", "list", "view"], ["abandoned", "cart", "view"], ["customers", "users", "view"], ["products", "tag", "catalog"], ["stock", "box", "view"], ["delivery", "truck", "view"], ["team", "team", "team"], ["settings", "gear", "view"]];
 
 export default function Admin() {
-  const [lang, setLang] = useState<Lang>(() => lsGet<Lang | null>("ronaq_admin_lang", null) || DEFAULT_LANG);
+  const [lang, setLang] = useState<Lang>(() => lsGet<Lang | null>("melanias_admin_lang", null) || DEFAULT_LANG);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; }, [lang]);
   useEffect(() => {
-    document.body.classList.add("admin"); document.title = "لوحة التحكم · رونق الحياة";
+    document.body.classList.add("admin"); document.title = "لوحة التحكم · Melanias Cosmetics";
     const robots = document.createElement("meta"); robots.name = "robots"; robots.content = "noindex, nofollow"; document.head.appendChild(robots);
     return () => { document.body.classList.remove("admin"); robots.remove(); };
   }, []);
-  const switchLang = useCallback(() => setLang((l) => { const n = l === "ar" ? "fr" : "ar"; lsSet("ronaq_admin_lang", n); return n; }), []);
+  const switchLang = useCallback(() => setLang((l) => { const n = l === "ar" ? "fr" : "ar"; lsSet("melanias_admin_lang", n); return n; }), []);
   const client = useMemo(() => (CONVEX_URL ? new ConvexReactClient(CONVEX_URL) : null), []);
   const t = L[lang];
 
@@ -40,13 +40,13 @@ export default function Admin() {
 
 function Session({ lang, switchLang }: { lang: Lang; switchLang: () => void }) {
   const convex = useConvex();
-  const [token, setToken] = useState(() => lsGet("ronaq_admin_token", ""));
+  const [token, setToken] = useState(() => lsGet("melanias_admin_token", ""));
   const [loginErr, setLoginErr] = useState("");
   const logout = useCallback(() => {
     setToken((tok) => { if (tok) convex.mutation(api.auth.logout, { token: tok }).catch(() => {}); return ""; });
-    lsSet("ronaq_admin_token", "");
+    lsSet("melanias_admin_token", "");
   }, [convex]);
-  if (!token) return <Login lang={lang} err={loginErr} onToken={(tok) => { lsSet("ronaq_admin_token", tok); setLoginErr(""); setToken(tok); }} onErr={setLoginErr} />;
+  if (!token) return <Login lang={lang} err={loginErr} onToken={(tok) => { lsSet("melanias_admin_token", tok); setLoginErr(""); setToken(tok); }} onErr={setLoginErr} />;
   return <ViewBoundary onAuth={logout} resetKey={token}><Boot key={token} token={token} lang={lang} switchLang={switchLang} logout={logout} /></ViewBoundary>;
 }
 

@@ -10,8 +10,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { err: boo
   static getDerivedStateFromError() { return { err: true }; }
   componentDidCatch(e: unknown) {
     const msg = String((e as Error)?.message || e);
-    if (/dynamically imported module|Importing a module script failed|Failed to fetch/i.test(msg) && !ssGet("ronaq_chunk_reload", false)) {
-      ssSet("ronaq_chunk_reload", true); location.reload();
+    if (/dynamically imported module|Importing a module script failed|Failed to fetch/i.test(msg) && !ssGet("melanias_chunk_reload", false)) {
+      ssSet("melanias_chunk_reload", true); location.reload();
     }
   }
   render() {

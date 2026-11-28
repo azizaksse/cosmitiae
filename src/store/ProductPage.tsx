@@ -43,7 +43,7 @@ export function ProductPage() {
         <div className="up d1 pstick">
           <div className="pimg" style={{ background: tint(p)[2] }}>
             {gal.length ? <img src={gal[img]} alt={tx(p.name)} width={600} height={630} fetchPriority="high" decoding="async" />
-              : <><Pattern /><div className="bt float"><Art p={p} w={200} /></div><Sparkle l="24%" t="26%" s={20} c="#D4A613" /><Sparkle l="70%" t="36%" s={15} c="#015112" cls="t2" /></>}
+              : <><Pattern /><div className="bt float"><Art p={p} w={200} /></div><Sparkle l="24%" t="26%" s={20} c="#52B788" /><Sparkle l="70%" t="36%" s={15} c="#2D6A4F" cls="t2" /></>}
           </div>
           {gal.length > 1 && (
             <div style={{ display: "flex", gap: 8, marginTop: 10, overflowX: "auto" }}>

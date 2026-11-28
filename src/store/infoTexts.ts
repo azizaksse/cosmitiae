@@ -11,15 +11,20 @@ export const INFO: Record<"ar" | "fr", Record<InfoSlug, InfoPage>> = {
   ar: {
     about: {
       title: "من نحن", kicker: "{store}",
-      intro: "منتجات طبيعية مختارة بعناية للعناية بالجمال، الصحة والمظهر، بجودة واهتمام يليق بك. نقدّم لكم منتجات مميزة تجمع بين المكونات الطبيعية، الجودة والتجربة الجميلة. 💚",
+      intro: "Melanias Cosmetics — منتجات العناية الطبيعية بالبشرة والشعر والجسم، من ابتكار كيميائية متخصصة في علم الأدوية 💊🌿 نساعدكِ في إيجاد حلول لجميع مشاكل بشرتكِ من الطبيعة.",
       blocks: [
         { h: "ما نعدكِ به", list: [
-          "منتجات مختارة بعناية 📦",
-          "مكونات طبيعية 🌿",
-          "جودة واهتمام بالتفاصيل ✨",
+          "منتجات مُصاغة بتركيبة كيميائية متخصصة 💊",
+          "مكونات طبيعية 100% 🌿",
+          "حلول فعّالة لبشرتكِ وشعركِ وجسمكِ ✨",
           "للطلب والاستفسار تواصلوا معنا 📩",
         ] },
-        { h: "رؤيتنا", p: ["رونق الحياة — لمسة طبيعية لجمال يومك. ✨"] },
+        { h: "تابعينا", list: [
+          "📧 mmelanybio@gmail.com",
+          "📱 Instagram: @melany_bio21",
+          "📞 الهاتف: 0666 14 77 51",
+        ] },
+        { h: "رؤيتنا", p: ["Melanias Cosmetics — تركيبة طبيعية مُبتكَرة لجمال يومكِ. ✨"] },
       ],
     },
     delivery: {
@@ -35,6 +40,10 @@ export const INFO: Record<"ar" | "fr", Record<InfoSlug, InfoPage>> = {
         { h: "طريقتا التوصيل", list: [
           "إلى المنزل: يوصل عامل التوصيل الطرد إلى عنوانكِ ويتصل بكِ قبل الوصول.",
           "مكتب التوصيل (Stop desk): تستلمين الطرد بنفسكِ من مكتب شركة التوصيل في ولايتكِ، وغالباً بسعر أقل.",
+        ] },
+        { h: "مدة التوصيل والدفع", list: [
+          "مدة التوصيل من 6 ساعات إلى 48 ساعة حسب بُعد الولاية.",
+          "الدفع يداً بيد مع NOEST EXPRESS.",
         ] },
         { h: "الدفع", p: ["الدفع نقداً فقط عند الاستلام. لا نطلب منكِ أي دفع مسبق أو معلومات بنكية. المبلغ الذي تدفعينه هو المجموع الظاهر في الاستمارة: ثمن المنتجات + سعر التوصيل."] },
         { h: "إذا لم نتمكن من الوصول إليكِ", p: ["إذا لم تردّي على الهاتف، نعيد الاتصال عدة مرات. تأكدي من كتابة رقم صحيح ومتاح، فالطلب لا يُرسل قبل التأكيد."] },
@@ -99,15 +108,20 @@ export const INFO: Record<"ar" | "fr", Record<InfoSlug, InfoPage>> = {
   fr: {
     about: {
       title: "Qui sommes-nous", kicker: "{store}",
-      intro: "Des produits naturels soigneusement sélectionnés pour la beauté, la santé et l'apparence, avec une qualité et une attention que vous méritez. Nous vous proposons des produits exceptionnels alliant ingrédients naturels, qualité et une belle expérience. 💚",
+      intro: "Melanias Cosmetics — Soins naturels pour la peau, les cheveux et le corps, créés par une chimiste spécialisée en pharmacologie 💊🌿 Nous vous aidons à trouver des solutions naturelles à tous vos problèmes de peau.",
       blocks: [
         { h: "Nos engagements", list: [
-          "Produits soigneusement sélectionnés 📦",
-          "Ingrédients naturels 🌿",
-          "Qualité et attention aux détails ✨",
+          "Formules créées par une chimiste spécialisée 💊",
+          "Ingrédients 100% naturels 🌿",
+          "Solutions efficaces pour peau, cheveux et corps ✨",
           "Pour commander ou vous renseigner, contactez-nous 📩",
         ] },
-        { h: "Notre vision", p: ["Ronaq El Hayat — Une touche naturelle pour votre beauté au quotidien. ✨"] },
+        { h: "Suivez-nous", list: [
+          "📧 mmelanybio@gmail.com",
+          "📱 Instagram : @melany_bio21",
+          "📞 Téléphone : 0666 14 77 51",
+        ] },
+        { h: "Notre vision", p: ["Melanias Cosmetics — Des formules naturelles innovantes pour votre beauté au quotidien. ✨"] },
       ],
     },
     delivery: {
@@ -123,6 +137,10 @@ export const INFO: Record<"ar" | "fr", Record<InfoSlug, InfoPage>> = {
         { h: "Deux modes de livraison", list: [
           "À domicile : le livreur apporte le colis à votre adresse et vous appelle avant d'arriver.",
           "Stop desk : vous récupérez le colis au bureau du transporteur dans votre wilaya, souvent moins cher.",
+        ] },
+        { h: "Délai de livraison et paiement", list: [
+          "Le délai de livraison varie de 6 h à 48 h selon la distance de la wilaya.",
+          "Paiement main à main avec NOEST EXPRESS.",
         ] },
         { h: "Paiement", p: ["Paiement en espèces uniquement, à la réception. Nous ne demandons jamais de paiement à l'avance ni d'informations bancaires. Vous payez le total affiché dans le formulaire : produits + livraison."] },
         { h: "Si nous n'arrivons pas à vous joindre", p: ["Si vous ne répondez pas, nous rappelons plusieurs fois. Indiquez un numéro correct et joignable : la commande n'est envoyée qu'après confirmation."] },

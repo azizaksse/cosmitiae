@@ -10,10 +10,10 @@ function cookie(n: string) { const m = document.cookie.match(new RegExp("(?:^|; 
 export function captureSource() {
   const q = new URLSearchParams(location.search), src: Record<string, any> = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "fbclid", "ttclid"].forEach((k) => { if (q.get(k)) src[k] = q.get(k); });
-  if (Object.keys(src).length) { src.landing = location.href.slice(0, 300); src.at = Date.now(); lsSet("ronaq_src", src); }
+  if (Object.keys(src).length) { src.landing = location.href.slice(0, 300); src.at = Date.now(); lsSet("melanias_src", src); }
 }
 export function attribution() {
-  let s = lsGet<Record<string, any>>("ronaq_src", {}); if (s.at && Date.now() - s.at > 7 * 864e5) s = {};
+  let s = lsGet<Record<string, any>>("melanias_src", {}); if (s.at && Date.now() - s.at > 7 * 864e5) s = {};
   const fbc = cookie("_fbc") || (s.fbclid ? "fb.1." + (s.at || Date.now()) + "." + s.fbclid : undefined);
   return { utm_source: s.utm_source, utm_medium: s.utm_medium, utm_campaign: s.utm_campaign, utm_content: s.utm_content, fbclid: s.fbclid, ttclid: s.ttclid, landing: s.landing, fbc, fbp: cookie("_fbp"), page: location.href.slice(0, 300) };
 }

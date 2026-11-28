@@ -1,4 +1,4 @@
-/* Ronaq El Hayat — offline-friendly cache for slow/unstable mobile networks.
+/* Melanias Cosmetics — offline-friendly cache for slow/unstable mobile networks.
    Pages: always from the network, cached app shell only if the network is down.
    Built assets (hashed names, never change): cache first.
    Catalog (/api/storefront): network first, cache if the network is down.

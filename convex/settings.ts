@@ -8,16 +8,16 @@ export type Settings = Omit<Doc<"settings">, "_id" | "_creationTime">;
 
 export const DEFAULT_SETTINGS: Settings = {
   key: "store",
-  name: { ar: "رونق الحياة", fr: "Ronaq El Hayat" },
-  tagline: { ar: "بارافارماسي للمرأة", fr: "Parapharmacie pour elle" },
-  phone: "0676 61 04 57",
-  whatsapp: "213676610457",
+  name: { ar: "Melanias Cosmetics", fr: "Melanias Cosmetics" },
+  tagline: { ar: "الخيار المثالي لجمالكِ", fr: "Le choix idéal pour votre beauté" },
+  phone: "0666 14 77 51",
+  whatsapp: "213666147751",
   freeShippingFrom: 0,
   confirmDelay: { ar: "24 ساعة", fr: "24 h" },
-  deliveryDelay: { ar: "2 إلى 5 أيام", fr: "2 à 5 jours" },
+  deliveryDelay: { ar: "6 إلى 48 ساعة", fr: "6 h à 48 h" },
   zoneFees: { A: { home: 400, desk: 250 }, N: { home: 600, desk: 400 }, S: { home: 900, desk: 600 } },
   defaultCarrier: undefined,
-  originWilaya: 16,
+  originWilaya: 21, // Skikda
   canOpenParcel: true,
   fbPixelId: undefined,
   tiktokPixelId: undefined,
