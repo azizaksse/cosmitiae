@@ -121,3 +121,14 @@ export const updateMember = mutation({
     }
   },
 });
+
+/** CLI only: lift the 15-minute login lock for one email.
+ *   npx convex run --prod auth:unlockLogin '{"email":"you@example.com"}' */
+export const unlockLogin = internalMutation({
+  args: { email: v.string() },
+  handler: async (ctx, { email }) => {
+    const hits = await ctx.db.query("rateHits").withIndex("by_key", (q) => q.eq("key", "login:" + email.trim().toLowerCase())).collect();
+    for (const h of hits) await ctx.db.delete(h._id);
+    return `Unlocked ${email} (${hits.length} attempts cleared).`;
+  },
+});
