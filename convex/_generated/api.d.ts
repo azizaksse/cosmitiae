@@ -17,7 +17,6 @@ import type * as crons from "../crons.js";
 import type * as customers from "../customers.js";
 import type * as dispatch from "../dispatch.js";
 import type * as http from "../http.js";
-import type * as importCatalog from "../importCatalog.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_carriers_ecotrack from "../lib/carriers/ecotrack.js";
 import type * as lib_carriers_index from "../lib/carriers/index.js";
@@ -35,7 +34,6 @@ import type * as settings from "../settings.js";
 import type * as shipping from "../shipping.js";
 import type * as stats from "../stats.js";
 import type * as stock from "../stock.js";
-import type * as tempUpdate from "../tempUpdate.js";
 import type * as wipe from "../wipe.js";
 
 import type {
@@ -54,7 +52,6 @@ declare const fullApi: ApiFromModules<{
   customers: typeof customers;
   dispatch: typeof dispatch;
   http: typeof http;
-  importCatalog: typeof importCatalog;
   "lib/auth": typeof lib_auth;
   "lib/carriers/ecotrack": typeof lib_carriers_ecotrack;
   "lib/carriers/index": typeof lib_carriers_index;
@@ -72,7 +69,6 @@ declare const fullApi: ApiFromModules<{
   shipping: typeof shipping;
   stats: typeof stats;
   stock: typeof stock;
-  tempUpdate: typeof tempUpdate;
   wipe: typeof wipe;
 }>;
 

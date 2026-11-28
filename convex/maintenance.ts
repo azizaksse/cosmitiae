@@ -13,14 +13,13 @@ export const cleanup = internalMutation({
 });
 
 /**
- * One-time setup of the store settings. For the products, run:
+ * One-time setup of the store settings (add categories and products from the admin):
  *   npx convex run maintenance:seed
- *   npx convex run importCatalog:run
  */
 export const seed = internalMutation({
   args: {},
   handler: async (ctx) => {
     if (!(await ctx.db.query("settings").first())) await ctx.db.insert("settings", DEFAULT_SETTINGS);
-    return "Settings ready. Now run: npx convex run importCatalog:run";
+    return "Settings ready.";
   },
 });
