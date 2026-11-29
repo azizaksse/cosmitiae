@@ -6,6 +6,7 @@ import { Checkout } from "./Checkout";
 import { AddedToast } from "./Home";
 import { Steps, useReveal } from "./Layout";
 import { track } from "./pixels";
+import { Reviews } from "./Reviews";
 import { useStore } from "./StoreContext";
 
 export function ProductPage() {
@@ -15,7 +16,7 @@ export function ProductPage() {
   const [img, setImg] = useState(0);
   const [barShown, setBarShown] = useState(false);
   const orderRef = useRef<HTMLDivElement>(null);
-  useReveal([p?.id]);
+  useReveal([p?.id, data.reviews?.length]);
 
   useEffect(() => {
     if (!p) return;
@@ -86,6 +87,7 @@ export function ProductPage() {
           </section>
         </div>
       </div>
+      <Reviews productId={p.id} />
       <section className="sec" style={{ textAlign: "center" }}><h2 className="rv">{t.stepsTitle}</h2><Steps /></section>
       {p.inStock && (
         <div className={"stickybar" + (barShown ? " show" : "")}>

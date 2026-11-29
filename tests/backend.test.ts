@@ -131,3 +131,25 @@ test("review fixes: double dispatch, NOEST draft kept, stock replay, counters", 
   expect(c.returned).toBe(1); expect(c.shipped).toBe(0);
   vi.unstubAllGlobals(); vi.unstubAllEnvs();
 });
+
+test("before/after photos: add, order, per product, hidden with the product, delete", async () => {
+  const { t, sf, token } = await setup();
+  const img = () => t.run((ctx) => ctx.storage.store(new Blob(["x"])));
+  const [p1, p2] = sf.products;
+  const a = await t.mutation(api.reviews.add, { token, image: await img() });
+  const b = await t.mutation(api.reviews.add, { token, image: await img(), productId: p1.id });
+  await t.mutation(api.reviews.add, { token, image: await img(), productId: p2.id });
+  await t.mutation(api.reviews.update, { token, id: b, caption: "  Merci !  ", first: true });
+  let r = (await t.query(api.catalog.storefront, {})).reviews;
+  expect(r.map((x) => x.p)).toEqual([p1.id, null, p2.id]);
+  expect(r[0].caption).toBe("Merci !");
+  await t.mutation(api.catalog.deleteProduct, { token, id: p2.id });
+  await t.mutation(api.reviews.update, { token, id: b, productId: null });
+  r = (await t.query(api.catalog.storefront, {})).reviews;
+  expect(r.map((x) => x.p)).toEqual([null, null]);
+  await t.mutation(api.reviews.remove, { token, id: a });
+  expect((await t.query(api.reviews.list, { token })).length).toBe(2);
+  const mid = await t.mutation(internal.auth.insertMember, { email: "c@x.dz", name: "C", role: "confirmer", passwordHash: "x" });
+  await t.mutation(internal.auth.createSession, { memberId: mid, token: "ctok" });
+  await expect(t.mutation(api.reviews.remove, { token: "ctok", id: b })).rejects.toThrow();
+});

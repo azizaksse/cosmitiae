@@ -103,7 +103,8 @@ export function Products() {
       <button className="abtn red" type="button" onClick={wipeAll}>{t.prod.wipeAll}</button>
       <button className="abtn pri" type="button" onClick={() => d && edit(null)}><Icon n="plus" s={18} />{t.prod.new}</button>
     </Top>
-    <div id="plist">
+    {d && <ReviewPhotos products={d.products} />}
+    <div id="plist" style={{ marginTop: 14 }}>
       {!d ? <Loading /> : !d.products.length ? <Empty /> : (
         <div className="tscroll"><table className="tbl">
           <thead><tr><th></th><th>{t.cols.product}</th><th>{t.prod.category}</th><th>{t.cols.price}</th><th>{t.cols.stock}</th><th>{t.cols.status}</th></tr></thead>
@@ -252,6 +253,58 @@ function ProductEditor({ p }: { p: any }) {
       </div>
     </form></div>
   </>);
+}
+
+function ReviewPhotos({ products }: { products: any[] }) {
+  const { t, ask, flash } = useAdmin(), F = useFmt(), R = useRun();
+  const list = useQ(api.reviews.list, {}) as any[] | undefined;
+  const [target, setTarget] = useState("");
+  const [busy, setBusy] = useState(false);
+  const options = <><option value="">{t.prod.rvAll}</option>{products.map((p) => <option key={p.id} value={p.id}>{F.tx(p.name)}</option>)}</>;
+  async function upload(files: File[]) {
+    setBusy(true);
+    try {
+      for (const file of files) {
+        flash(t.prod.uploading);
+        const [url, blob] = await Promise.all([R.m(api.catalog.generateUploadUrl, {}), compress(file)]);
+        const res = await fetch(url as string, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const j = await res.json();
+        await R.m(api.reviews.add, { image: j.storageId, productId: (target || undefined) as any });
+      }
+      flash(t.saved);
+    } catch (e) { flash(errMsg(e), true); }
+    setBusy(false);
+  }
+  return (
+    <div className="box" style={{ marginTop: 14 }}>
+      <h2>{t.prod.rvTitle}<small>{list?.length ?? ""}</small></h2>
+      <p className="muted" style={{ margin: "0 0 12px", fontSize: 14 }}>{t.prod.rvHelp}</p>
+      <div className="acts" style={{ marginBottom: 14 }}>
+        <label className="sr" htmlFor="rv-target">{t.prod.title}</label>
+        <select id="rv-target" value={target} onChange={(e) => setTarget(e.target.value)} style={{ minHeight: 44, border: "1px solid var(--line2)", borderRadius: 10, padding: "0 10px", maxWidth: 260 }}>{options}</select>
+        <label className="abtn pri" style={{ cursor: "pointer", opacity: busy ? 0.6 : 1 }}><Icon n="plus" s={18} />{busy ? t.prod.uploading : t.prod.rvAdd}
+          <input type="file" accept="image/*" multiple disabled={busy} style={{ display: "none" }} onChange={(e) => { upload(Array.from(e.target.files || [])); e.target.value = ""; }} /></label>
+      </div>
+      {!list ? <Loading /> : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 12 }}>
+          {list.map((r) => (
+            <div key={r.id} style={{ display: "flex", flexDirection: "column", gap: 6, border: "1px solid var(--line)", borderRadius: 14, padding: 8 }}>
+              {r.url && <img src={r.url} alt="" loading="lazy" style={{ width: "100%", height: 190, objectFit: "contain", borderRadius: 10, background: "#f4f4f1" }} />}
+              <select aria-label={t.prod.title} value={products.some((p) => p.id === r.productId) ? r.productId : ""} style={{ minHeight: 40, border: "1px solid var(--line2)", borderRadius: 10, padding: "0 8px", width: "100%" }}
+                onChange={(e) => R.runM(api.reviews.update, { id: r.id, productId: (e.target.value || null) as any }).catch(() => {})}>{options}</select>
+              <input aria-label={t.prod.rvCaption} placeholder={t.prod.rvCaption} defaultValue={r.caption} maxLength={160} style={{ minHeight: 40, border: "1px solid var(--line2)", borderRadius: 10, padding: "0 8px", width: "100%" }}
+                onBlur={(e) => { if (e.target.value.trim() !== r.caption) R.runM(api.reviews.update, { id: r.id, caption: e.target.value }).catch(() => {}); }} />
+              <div className="acts">
+                <button type="button" className="abtn" style={{ minHeight: 36, fontSize: 13 }} onClick={() => R.runM(api.reviews.update, { id: r.id, first: true }).catch(() => {})}>{t.prod.rvFirst}</button>
+                <button type="button" className="abtn red" style={{ minHeight: 36, fontSize: 13 }} aria-label={t.del} onClick={() => ask().then((y) => { if (y) R.runM(api.reviews.remove, { id: r.id }).catch(() => {}); })}>×</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function CategoryEditor() {

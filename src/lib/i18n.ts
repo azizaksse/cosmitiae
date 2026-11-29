@@ -40,6 +40,12 @@ export const I18N = {
   "added": "أُضيف إلى السلة",
   "viewCart": "عرض السلة",
   "out": "نفد المخزون",
+  "reviewsTitle": "قبل وبعد",
+  "reviewsSub": "تختلف النتائج من شخص لآخر.",
+  "reviewsAlt": "صورة قبل وبعد",
+  "prev": "السابق",
+  "next": "التالي",
+  "close": "إغلاق",
   "stepsTitle": "كيف تطلبين؟",
   "steps": [
    [
@@ -183,6 +189,12 @@ export const I18N = {
   "added": "Ajouté au panier",
   "viewCart": "Voir le panier",
   "out": "Rupture de stock",
+  "reviewsTitle": "Avant / après",
+  "reviewsSub": "Les résultats varient d'une personne à l'autre.",
+  "reviewsAlt": "Photo avant / après",
+  "prev": "Précédent",
+  "next": "Suivant",
+  "close": "Fermer",
   "stepsTitle": "Comment commander ?",
   "steps": [
    [

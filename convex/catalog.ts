@@ -3,6 +3,7 @@ import { mutation, query, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireMember } from "./lib/auth";
 import { getSettings } from "./settings";
+import { publicReviews } from "./reviews";
 import { publicRates } from "./shipping";
 import { i18n, i18nList } from "./schema";
 
@@ -38,6 +39,7 @@ export async function storefrontData(ctx: QueryCtx) {
     categories: cats.map((c) => ({ slug: c.slug, name: c.name, parent: cats.find((p) => p._id === c.parentId)?.slug ?? null })),
     products: await Promise.all(prods.map((p) => productView(ctx, p, cats))),
     rates: await publicRates(ctx),
+    reviews: await publicReviews(ctx, new Set(prods.map((p) => p._id))),
   };
 }
 

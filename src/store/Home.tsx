@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { Icon, Sparkle, type IconName } from "../lib/icons";
 import { tint, Visual } from "./art";
 import { Steps, useReveal } from "./Layout";
+import { Reviews } from "./Reviews";
 import { useStore } from "./StoreContext";
 import type { Product } from "./types";
 
@@ -55,7 +56,7 @@ export function Home() {
     return !!(sub && sub.parent === cat);
   };
   const shown = ps.filter(inCat);
-  useReveal([shown.length, cat]);
+  useReveal([shown.length, cat, data.reviews?.length]);
   const pick = (slug: string) => setParams(slug === "all" ? {} : { cat: slug }, { replace: true, preventScrollReset: true });
   const icons: IconName[] = ["cash", "truck", "phone", "box"];
 
@@ -88,6 +89,7 @@ export function Home() {
       </div>
       <div className="grid" id="grid">{shown.map((p, i) => <Card key={p.id} p={p} i={i} />)}</div>
     </div></section>
+    <Reviews />
     <section className="sec" id="how"><div className="wrap" style={{ textAlign: "center" }}><h2 className="rv">{t.stepsTitle}</h2><Steps /></div></section>
   </>);
 }

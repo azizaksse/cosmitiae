@@ -8,12 +8,13 @@ export type Product = {
 };
 export type Category = { slug: string; name: BiText; parent: string | null };
 export type Rate = { w: number; c?: string | null; h?: number | null; d?: number | null; m?: 1 };
+export type Review = { id: string; img: string; p: string | null; caption: string };
 export type StoreInfo = {
   name: BiText; tagline: BiText; phone: string; whatsapp: string; freeShippingFrom: number;
   confirmDelay: BiText; deliveryDelay: BiText; zoneFees: Record<"A" | "N" | "S", { home: number | null; desk: number | null }>;
   fbPixelId?: string | null; tiktokPixelId?: string | null; defaultCarrier?: string | null;
 };
-export type StoreData = { store: StoreInfo; categories: Category[]; products: Product[]; rates: Rate[] };
+export type StoreData = { store: StoreInfo; categories: Category[]; products: Product[]; rates: Rate[]; reviews?: Review[] };
 export type CartLine = { id: string; qty: number };
 export type Mode = "home" | "desk";
 export type LastOrder = {

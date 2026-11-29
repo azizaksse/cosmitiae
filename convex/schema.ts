@@ -73,6 +73,14 @@ export default defineSchema({
     .index("by_slug", ["slug"])
     .index("by_active", ["active", "sortOrder"]),
 
+  /** Customer before/after photos shown under the products; no productId = every product. */
+  reviews: defineTable({
+    image: v.id("_storage"),
+    productId: v.optional(v.id("products")),
+    caption: v.optional(v.string()),
+    sortOrder: v.number(),
+  }),
+
   stockMoves: defineTable({
     productId: v.id("products"),
     delta: v.number(),
