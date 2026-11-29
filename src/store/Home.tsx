@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Icon, Sparkle, type IconName } from "../lib/icons";
 import { tint, Visual } from "./art";
+import { BrandStory } from "./BrandStory";
 import { Steps, useReveal } from "./Layout";
 import { Reviews } from "./Reviews";
 import { useStore } from "./StoreContext";
@@ -90,6 +91,7 @@ export function Home() {
       <div className="grid" id="grid">{shown.map((p, i) => <Card key={p.id} p={p} i={i} />)}</div>
     </div></section>
     <Reviews />
+    <BrandStory />
     <section className="sec" id="how"><div className="wrap" style={{ textAlign: "center" }}><h2 className="rv">{t.stepsTitle}</h2><Steps /></div></section>
   </>);
 }

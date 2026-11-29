@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Icon, Pattern, Sparkle } from "../lib/icons";
 import { Art, tint } from "./art";
+import { BrandStory } from "./BrandStory";
 import { Checkout } from "./Checkout";
 import { AddedToast } from "./Home";
 import { Steps, useReveal } from "./Layout";
@@ -88,6 +89,7 @@ export function ProductPage() {
         </div>
       </div>
       <Reviews productId={p.id} />
+      <BrandStory bare />
       <section className="sec" style={{ textAlign: "center" }}><h2 className="rv">{t.stepsTitle}</h2><Steps /></section>
       {p.inStock && (
         <div className={"stickybar" + (barShown ? " show" : "")}>
