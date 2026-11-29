@@ -28,7 +28,7 @@ self.addEventListener("fetch", (e) => {
   if (sameOrigin && url.pathname.startsWith("/admin")) return;
 
   if (url.pathname.endsWith("/api/storefront")) {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req).then((hit) => hit || Response.error())));
+    e.respondWith(fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); } return res; }).catch(() => caches.match(req).then((hit) => hit || Response.error())));
     return;
   }
   if (url.pathname.startsWith("/api/")) return;

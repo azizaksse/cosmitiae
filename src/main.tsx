@@ -28,12 +28,16 @@ if ("serviceWorker" in navigator && import.meta.env.PROD && location.protocol ==
     }).catch(() => {});
   });
 
-  let refreshing = false;
+  // A new deploy took over. Never reload in front of the shopper: first visits have nothing to update, and a reload
+  // would wipe a half-filled order form. Reload only while the tab is in the background and nothing was typed
+  // (the next page load is the new version anyway).
+  let hadController = !!navigator.serviceWorker.controller, stale = false, touched = false;
+  const reloadIfSafe = () => { if (stale && !touched && document.hidden) { stale = false; window.location.reload(); } };
+  ["input", "change"].forEach((ev) => document.addEventListener(ev, () => { touched = true; }, true));
+  document.addEventListener("visibilitychange", reloadIfSafe);
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!refreshing) {
-      refreshing = true;
-      window.location.reload();
-    }
+    if (!hadController) { hadController = true; return; }
+    stale = true; reloadIfSafe();
   });
 }
 try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch { /* ignore */ }
