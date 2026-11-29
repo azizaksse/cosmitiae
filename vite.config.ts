@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
     env.CONVEX_SITE_URL ||= env.VITE_CONVEX_SITE_URL || "";
   }
   return {
-    plugins: [react(), serviceWorker(), earlyCatalog(env.CONVEX_SITE_URL || ""), earlyPixel(env.FB_PIXEL_ID || ""), siteMeta(env.SITE_URL || "")],
+    plugins: [react(), inlineCss(), assetRetry(), serviceWorker(), earlyCatalog(env.CONVEX_SITE_URL || ""), earlyPixel(env.FB_PIXEL_ID || ""), siteMeta(env.SITE_URL || "")],
     define: {
       __CONVEX_URL__: JSON.stringify(env.CONVEX_URL || ""),
       __CONVEX_SITE__: JSON.stringify(env.CONVEX_SITE_URL || ""),
@@ -29,6 +29,29 @@ export default defineConfig(({ mode }) => {
     build: { target: ["es2020", "chrome80", "safari14"] },
   };
 });
+
+/** Put the main stylesheet inside the HTML: a lost CSS request can never leave the store unstyled (and one less round trip). */
+function inlineCss(): Plugin {
+  return {
+    name: "melanias-inline-css",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        return html.replace(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/g, (tag, file) => {
+          const a = ctx.bundle?.[file];
+          return a && a.type === "asset" ? "<style>" + String(a.source).replace(/<\/style/gi, "<\\/style") + "</style>" : tag;
+        });
+      },
+    },
+  };
+}
+
+/** The app script failed to download (bad signal): reload by itself, at most twice, instead of staying blank. */
+function assetRetry(): Plugin {
+  const js = 'addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="SCRIPT"||!/\\/assets\\//.test(t.src||""))return;try{var k="melanias_retry",n=+sessionStorage.getItem(k)||0;if(n>=2)return;sessionStorage.setItem(k,n+1);setTimeout(function(){location.reload()},1500*(n+1))}catch(x){}},true)';
+  return { name: "melanias-asset-retry", apply: "build", transformIndexHtml: () => [{ tag: "script", children: js, injectTo: "head-prepend" }] };
+}
 
 /**
  * Start downloading the catalog from the HTML itself, in parallel with the app bundle
@@ -94,7 +117,7 @@ function serviceWorker(): Plugin {
     apply: "build",
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle);
-      const shell = files.filter((f) => /^assets\/index-.*\.(js|css)$/.test(f)).map((f) => "/" + f);
+      const shell = files.filter((f) => /^assets\/index-.*\.js$/.test(f)).map((f) => "/" + f);
       const version = "melanias-" + createHash("sha1").update(files.sort().join("|")).digest("hex").slice(0, 10);
       const src = readFileSync("src/sw.js", "utf8")
         .replace('"__VERSION__"', JSON.stringify(version))

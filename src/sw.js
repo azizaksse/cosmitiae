@@ -51,7 +51,11 @@ self.addEventListener("fetch", (e) => {
   if (!cacheable) return;
   e.respondWith(caches.open(VERSION).then((c) => c.match(req).then((hit) => {
     if (hit && sameOrigin && url.pathname.startsWith("/assets/")) return hit; // hashed build file
-    const net = fetch(req).then((res) => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; }).catch(() => hit || Response.error());
+    // A lost or failed build file is asked for once more, skipping the browser cache (which may remember a 404).
+    const isAsset = sameOrigin && url.pathname.startsWith("/assets/");
+    const again = () => new Promise((r) => setTimeout(r, 700)).then(() => fetch(url.href, { cache: "reload" }));
+    const load = isAsset ? fetch(req).then((res) => (res.ok ? res : again()), again) : fetch(req);
+    const net = load.then((res) => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; }).catch(() => hit || Response.error());
     return hit || net;
   })));
 });

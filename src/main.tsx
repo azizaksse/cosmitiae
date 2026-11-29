@@ -42,6 +42,7 @@ if ("serviceWorker" in navigator && import.meta.env.PROD && location.protocol ==
 }
 try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch { /* ignore */ }
 captureSource();
+try { sessionStorage.removeItem("melanias_retry"); } catch { /* ignore */ } // the app script arrived
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
