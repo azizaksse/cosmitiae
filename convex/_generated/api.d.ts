@@ -30,6 +30,7 @@ import type * as lib_wilayas from "../lib/wilayas.js";
 import type * as maintenance from "../maintenance.js";
 import type * as meta from "../meta.js";
 import type * as orders from "../orders.js";
+import type * as rates from "../rates.js";
 import type * as settings from "../settings.js";
 import type * as shipping from "../shipping.js";
 import type * as stats from "../stats.js";
@@ -65,6 +66,7 @@ declare const fullApi: ApiFromModules<{
   maintenance: typeof maintenance;
   meta: typeof meta;
   orders: typeof orders;
+  rates: typeof rates;
   settings: typeof settings;
   shipping: typeof shipping;
   stats: typeof stats;

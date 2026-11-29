@@ -185,6 +185,23 @@ export default defineSchema({
     .index("by_carrier_wilaya", ["carrier", "wilayaCode"])
     .index("by_carrier_code", ["carrier", "code"]),
 
+  /** Live prices read from the carrier API: one row per wilaya, plus the communes priced differently. null = not offered. */
+  carrierRates: defineTable({
+    carrier: carrierCode,
+    wilayaCode: v.number(),
+    home: v.union(v.number(), v.null()),
+    desk: v.union(v.number(), v.null()),
+    communes: v.array(v.object({ name: v.string(), home: v.union(v.number(), v.null()), desk: v.union(v.number(), v.null()) })),
+  }).index("by_carrier_wilaya", ["carrier", "wilayaCode"]),
+
+  carrierRateSync: defineTable({
+    carrier: carrierCode,
+    triedAt: v.number(),
+    okAt: v.optional(v.number()),
+    startedAt: v.optional(v.number()), // start time of the refresh that produced the stored prices
+    error: v.optional(v.string()),
+  }).index("by_carrier", ["carrier"]),
+
   carrierGeo: defineTable({
     carrier: carrierCode,
     wilayaCode: v.number(),
@@ -216,6 +233,7 @@ export default defineSchema({
       S: v.object({ home: v.number(), desk: v.number() }),
     }),
     defaultCarrier: v.optional(carrierCode),
+    liveRates: v.optional(v.boolean()), // undefined/true = delivery prices come from the carrier API
     originWilaya: v.number(),
     canOpenParcel: v.boolean(),
     fbPixelId: v.optional(v.string()),

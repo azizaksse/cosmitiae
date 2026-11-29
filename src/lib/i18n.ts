@@ -91,6 +91,8 @@ export const I18N = {
    "limit": "استقبلنا عدة طلبات من هذا الرقم اليوم. اتصلي بنا لإضافة طلب جديد.",
    "out_of_stock": "عذراً، أحد المنتجات نفد من المخزون.",
    "product": "أحد المنتجات لم يعد متوفراً. حدّثي الصفحة.",
+   "price_changed": "تغيّر سعر التوصيل للتو. راجعي المجموع الجديد ثم أكّدي الطلب مرة أخرى.",
+   "unserved": "التوصيل غير متاح حالياً لهذا العنوان. راسلينا على واتساب.",
    "mode_unavailable": "طريقة التوصيل هذه غير متاحة لولايتكِ. اختاري الأخرى.",
    "blocked": "تعذّر تسجيل الطلب. اتصلي بنا من فضلكِ.",
    "net": "تعذّر إرسال الطلب. تحققي من الإنترنت وأعيدي المحاولة، أو أرسليه عبر WhatsApp."
@@ -232,6 +234,8 @@ export const I18N = {
    "limit": "Nous avons déjà reçu plusieurs commandes de ce numéro aujourd'hui. Appelez-nous pour en ajouter une.",
    "out_of_stock": "Désolé, un des produits est en rupture de stock.",
    "product": "Un produit n'est plus disponible. Actualisez la page.",
+   "price_changed": "Le prix de livraison vient de changer. Vérifiez le nouveau total puis confirmez à nouveau.",
+   "unserved": "La livraison n'est pas disponible pour cette adresse. Contactez-nous sur WhatsApp.",
    "mode_unavailable": "Ce mode de livraison n'est pas disponible pour votre wilaya. Choisissez l'autre.",
    "blocked": "Impossible d'enregistrer la commande. Merci de nous appeler.",
    "net": "Impossible d'envoyer la commande. Vérifiez votre connexion et réessayez, ou envoyez-la par WhatsApp."

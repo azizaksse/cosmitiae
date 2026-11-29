@@ -5,6 +5,7 @@ import { internal, api } from "./_generated/api";
 /**
  * Public storefront API, served at https://<deployment>.convex.site
  *   GET  /api/storefront   catalog, settings, delivery rates
+ *   GET  /api/rates        live delivery rates (refreshes from the carrier when stale)
  *   GET  /api/desks?carrier=&wilaya=
  *   POST /api/order        place an order (prices recomputed server-side)
  *   POST /api/abandon      save an unfinished checkout
@@ -36,12 +37,22 @@ function originBlocked(req: Request) {
   return !!origin && !allowed.includes(origin);
 }
 const preflight = httpAction(async (_ctx, req) => new Response(null, { status: 204, headers: cors(req) }));
-for (const path of ["/api/storefront", "/api/order", "/api/abandon", "/api/desks", "/api/label"]) http.route({ path, method: "OPTIONS", handler: preflight });
+for (const path of ["/api/storefront", "/api/rates", "/api/order", "/api/abandon", "/api/desks", "/api/label"]) http.route({ path, method: "OPTIONS", handler: preflight });
 
 http.route({
   path: "/api/storefront",
   method: "GET",
   handler: httpAction(async (ctx, req) => json(req, await ctx.runQuery(api.catalog.storefront, {}), 200, { "Cache-Control": "no-cache" })),
+});
+
+http.route({
+  path: "/api/rates",
+  method: "GET",
+  handler: httpAction(async (ctx, req) => {
+    // A refresh that fails keeps the last good prices; the answer is always usable.
+    try { await ctx.runAction(internal.rates.refresh, {}); } catch { /* keep stored prices */ }
+    return json(req, { rates: await ctx.runQuery(internal.shipping.publicRateTable, {}) }, 200, { "Cache-Control": "no-store" });
+  }),
 });
 
 http.route({
@@ -70,6 +81,7 @@ http.route({
       wilayaCode: Number(body?.wilayaCode) || 0, commune: s(body?.commune, 80) ?? "", address: s(body?.address, 200),
       mode: body?.mode === "desk" ? ("desk" as const) : ("home" as const), stopDeskCode: s(body?.stopDeskCode, 40),
       items: Array.isArray(body?.items) ? body.items.slice(0, 20).map((i: any) => ({ productId: String(i?.productId ?? ""), qty: Number(i?.qty) || 1 })) : [],
+      expectedShipping: typeof body?.expectedShipping === "number" && Number.isFinite(body.expectedShipping) ? body.expectedShipping : undefined,
       lang: s(body?.lang, 4), draftId: s(body?.draftId, 60), website: s(body?.website, 100),
       source: {
         utm_source: s(src.utm_source, 100), utm_medium: s(src.utm_medium, 100), utm_campaign: s(src.utm_campaign, 100), utm_content: s(src.utm_content, 100),

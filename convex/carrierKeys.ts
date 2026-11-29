@@ -8,7 +8,9 @@
  */
 import { ConvexError, v } from "convex/values";
 import { mutation, query, internalQuery } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { requireMember } from "./lib/auth";
+import { clearLive, LIVE_CARRIER } from "./rates";
 
 /** Which env vars each carrier needs. */
 export const CARRIER_KEY_FIELDS: Record<string, { label: string; fields: { key: string; label: string; placeholder?: string; optional?: boolean }[] }> = {
@@ -118,6 +120,8 @@ export const save = mutation({
     } else {
       await ctx.db.insert("carrierKeys", { carrier, keys: cleaned, updatedAt: Date.now() });
     }
+    // New ZR keys: show this account's prices right away.
+    if (carrier === LIVE_CARRIER) await ctx.scheduler.runAfter(0, internal.rates.refresh, { force: true, desks: true });
   },
 });
 
@@ -128,5 +132,6 @@ export const remove = mutation({
     await requireMember(ctx, token, "settings");
     const existing = await ctx.db.query("carrierKeys").withIndex("by_carrier", (q) => q.eq("carrier", carrier)).first();
     if (existing) await ctx.db.delete(existing._id);
+    if (carrier === LIVE_CARRIER) await clearLive(ctx);
   },
 });

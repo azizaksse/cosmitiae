@@ -24,6 +24,8 @@ export type ShipmentInput = {
 export type ShipmentResult = { tracking: string; labelUrl?: string; parcelId?: string; warning?: string };
 export type TrackResult = { state: CarrierState; raw: string };
 export type StopDesk = { code: string; name: string; wilayaCode: number | null; commune?: string; address?: string };
+/** Delivery price of one wilaya (DZD); null = not offered. */
+export type LiveRate = { wilayaCode: number; home: number | null; desk: number | null; communes: { name: string; home: number | null; desk: number | null }[] };
 export type Label = { url: string } | { pdf: ArrayBuffer };
 
 export interface Carrier {
@@ -38,6 +40,8 @@ export interface Carrier {
   /** Carriers that create drafts (NOEST, EcoTrack) need a validation call; retried from the admin if it failed. */
   validate?(tracking: string): Promise<void>;
   stopDesks(): Promise<StopDesk[]>;
+  /** Live delivery prices of the merchant's account. */
+  rates?(): Promise<LiveRate[]>;
   communes?(): Promise<{ wilayaCode: number; name: string }[]>;
 }
 

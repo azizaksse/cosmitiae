@@ -6,7 +6,7 @@ import { requireMember } from "./lib/auth";
 import { CONSUMES, FINAL, NEXT, can, permForTransition, type OrderStatus, type CarrierState } from "./lib/status";
 import { cleanPhone, clip, DAY, isValidWilaya, wilayaName } from "./lib/util";
 import { getSettings } from "./settings";
-import { quoteFee } from "./shipping";
+import { deskCommuneOf, quoteFee } from "./shipping";
 import { moveOrderStock } from "./stock";
 import { attribution, deliveryMode, orderStatus } from "./schema";
 
@@ -26,13 +26,14 @@ export const orderInput = v.object({
   lang: v.optional(v.string()),
   draftId: v.optional(v.string()),
   source: v.optional(attribution),
+  expectedShipping: v.optional(v.number()), // delivery price shown to the customer
   website: v.optional(v.string()), // honeypot
 });
 type OrderInput = typeof orderInput.type;
 
 type CreateResult =
   | { ok: true; number: string; id: Id<"orders">; subtotal: number; shipping: number; total: number; items: { name: string; qty: number; price: number; productId?: Id<"products"> }[] }
-  | { ok: false; error: string; field?: string; product?: string };
+  | { ok: false; error: string; field?: string; product?: string; shipping?: number };
 
 async function bumpCounter(ctx: MutationCtx, name: string, by: number) {
   const c = await ctx.db.query("counters").withIndex("by_name", (q) => q.eq("name", name)).unique();
@@ -91,8 +92,10 @@ async function createOrderCore(ctx: MutationCtx, input: OrderInput, opts: { manu
     items.push({ productId: p._id, name: p.name.fr, qty, price: p.price });
   }
   const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
-  const shipping = await quoteFee(ctx, settings, input.wilayaCode, commune, input.mode, subtotal);
+  const shipping = await quoteFee(ctx, settings, input.wilayaCode, commune, input.mode, subtotal, input.mode === "desk" ? await deskCommuneOf(ctx, settings.defaultCarrier, input.stopDeskCode, input.wilayaCode) : undefined);
   if (shipping === null) return { ok: false, error: "mode_unavailable", field: "mode" };
+  // The carrier's price changed while the form was open: show it and let the customer agree, never charge it silently.
+  if (!opts.manual && input.expectedShipping !== undefined && input.expectedShipping !== shipping) return { ok: false, error: "price_changed", shipping };
 
   // Customer profile
   let customer = await ctx.db.query("customers").withIndex("by_phone", (q) => q.eq("phone", phone)).unique();
@@ -338,7 +341,7 @@ export const edit = mutation({
     const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
     let shipping = f.shipping ?? o.shipping;
     if (f.recomputeShipping || ((f.wilayaCode !== undefined || f.mode !== undefined || f.commune !== undefined) && f.shipping === undefined)) {
-      const q = await quoteFee(ctx, await getSettings(ctx), patch.wilayaCode ?? o.wilayaCode, patch.commune ?? o.commune, patch.mode ?? o.mode, subtotal);
+      const q = await quoteFee(ctx, await getSettings(ctx), patch.wilayaCode ?? o.wilayaCode, patch.commune ?? o.commune, patch.mode ?? o.mode, subtotal, await deskCommuneOf(ctx, o.stopDeskCarrier, "stopDeskCode" in patch ? patch.stopDeskCode : o.stopDeskCode, patch.wilayaCode ?? o.wilayaCode));
       if (q === null) throw new ConvexError({ code: "invalid", message: "This delivery mode isn't offered for that wilaya" });
       shipping = q;
     }

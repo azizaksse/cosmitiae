@@ -52,6 +52,7 @@ export const update = mutation({
       deliveryDelay: v.optional(i18n),
       zoneFees: v.optional(v.object({ A: fee, N: fee, S: fee })),
       defaultCarrier: v.optional(v.union(carrierCode, v.null())),
+      liveRates: v.optional(v.boolean()),
       originWilaya: v.optional(v.number()),
       canOpenParcel: v.optional(v.boolean()),
       fbPixelId: v.optional(v.string()),

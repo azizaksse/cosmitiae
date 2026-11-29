@@ -17,7 +17,7 @@ const OTHER = "__other";
 
 /** Order form used on the product page (single product + quantity) and on the cart page. */
 export function Checkout({ withQty, items }: { withQty?: boolean; items: (q: number) => CartLine[] }) {
-  const S = useStore(), { t, lang, money, product, quote, data } = S;
+  const S = useStore(), { t, lang, money, product, quote, refreshRates, data } = S;
   const navigate = useNavigate(), waLink = useWaLink();
   const saved = useMemo(() => lsGet<Saved>("melanias_customer", {}), []);
   const draftId = useMemo(() => { const d = ssGet<string | null>("melanias_draft", null) || "D" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); ssSet("melanias_draft", d); return d; }, []);
@@ -44,7 +44,11 @@ export function Checkout({ withQty, items }: { withQty?: boolean; items: (q: num
   const sub = lines.reduce((s, l) => s + (product(l.id)?.price || 0) * l.qty, 0);
   const count = lines.reduce((s, l) => s + l.qty, 0);
   const w = wilaya(wil);
-  const feeFor = (m: Mode) => (w ? quote(w.c, commune, m, sub) : undefined);
+  // Price the server announced after it changed mid-checkout; valid only for exactly this order.
+  const [serverFee, setServerFee] = useState<{ key: string; fee: number } | null>(null);
+  const deskCommune = desks.find((d) => d.code === desk)?.commune || undefined;
+  const feeKey = [wil, commune, mode, desk, sub].join("|");
+  const feeFor = (m: Mode) => (!w ? undefined : m === mode && serverFee?.key === feeKey ? serverFee.fee : quote(w.c, commune, m, sub, deskCommune));
   const fee = wil ? feeFor(mode) ?? null : null;
   const total = sub + (fee || 0);
 
@@ -63,8 +67,20 @@ export function Checkout({ withQty, items }: { withQty?: boolean; items: (q: num
     return () => { alive = false; };
   }, [wil, data.store.defaultCarrier]);
 
-  // A delivery mode not offered for this wilaya/commune switches to the other one.
-  useEffect(() => { if (w && feeFor(mode) === null) setMode(mode === "home" ? "desk" : "home"); });
+  // A delivery mode not offered for this wilaya/commune switches to the other one (when that one is offered).
+  const other: Mode = mode === "home" ? "desk" : "home";
+  const unserved = !!w && feeFor(mode) === null && feeFor(other) === null;
+  const mustSwitch = !!w && feeFor(mode) === null && feeFor(other) !== null;
+  useEffect(() => { if (mustSwitch) setMode(other); }, [mustSwitch, other]);
+
+  // Live carrier prices: when the form opens, when the wilaya changes, and while the form stays open.
+  useEffect(() => {
+    refreshRates();
+    const tick = () => { if (!document.hidden) refreshRates(); };
+    const timer = setInterval(tick, 60000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
+  }, [wil, refreshRates]);
 
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } bump(totalRef.current); }, [mode, wil, communeSel, q]);
@@ -105,15 +121,16 @@ export function Checkout({ withQty, items }: { withQty?: boolean; items: (q: num
     if (errs.length) return markBad(errs);
     const hp = (formRef.current?.elements.namedItem("website") as HTMLInputElement | null)?.value;
     if (hp || !lines.length || !w) return;
+    if (fee === null) return setAlert({ msg: t.errs.unserved });
     setAlert(null); setSending(true);
     const body = {
       name: name.trim(), phone: cleanPhone(phone), wilayaCode: w.c, commune, address: mode === "home" ? address.trim() : "",
-      mode, stopDeskCode: mode === "desk" ? desk || undefined : undefined, lang, draftId, website: "",
+      mode, stopDeskCode: mode === "desk" ? desk || undefined : undefined, expectedShipping: fee, lang, draftId, website: "",
       items: lines.map((l) => ({ productId: l.id, qty: l.qty })), source: attribution(),
     };
     lsSet("melanias_customer", { name: body.name, phone: body.phone, wilaya: w.c, commune: body.commune, address: body.address });
     (DEMO ? Promise.resolve(demoOrder() as PostResult) : post("/api/order", body)).then((r) => {
-      if (!r || !r.ok) { const err: any = new Error((r && r.error) || "net"); err.field = r && r.field; throw err; }
+      if (!r || !r.ok) { const err: any = new Error((r && r.error) || "net"); err.field = r && r.field; err.shipping = r && r.shipping; throw err; }
       const order: LastOrder = { number: r.number, name: body.name, phone: body.phone, wilayaCode: w.c, commune: body.commune, address: body.address, mode, items: r.items, subtotal: r.subtotal, shipping: r.shipping, total: r.total, page: location.pathname, at: Date.now() };
       lsSet("melanias_last_order", order); ssDel("melanias_draft");
       navigate("/merci?n=" + encodeURIComponent(r.number));
@@ -121,6 +138,10 @@ export function Checkout({ withQty, items }: { withQty?: boolean; items: (q: num
       setSending(false);
       const code: string = err && err.message;
       if (["name", "phone", "wilaya", "commune"].includes(code)) return markBad([code]);
+      if (code === "price_changed" && typeof err.shipping === "number") {
+        setServerFee({ key: feeKey, fee: err.shipping }); bump(totalRef.current);
+        return setAlert({ msg: t.errs.price_changed });
+      }
       const errsT = t.errs as Record<string, string>;
       const draft: LastOrder = { number: "", name: body.name, phone: body.phone, wilayaCode: w.c, commune: body.commune, address: body.address, mode, items: lines.map((l) => { const p = product(l.id)!; return { name: S.tx(p.name), qty: l.qty, price: p.price }; }), total };
       setAlert({ msg: errsT[code] || t.errs.net, wa: code === "net" || !errsT[code] ? waLink(draft) : undefined });
@@ -205,6 +226,7 @@ export function Checkout({ withQty, items }: { withQty?: boolean; items: (q: num
           </div>
         </div>
       )}
+      {unserved && <p role="status" style={{ margin: 0, color: "var(--err)", fontSize: 14 }}>{t.errs.unserved}</p>}
       <div className="sum">
         <div className="l"><span>{t.sub} ({count})</span><span>{money(sub)}</span></div>
         <div className="l"><span>{t.ship} <span>{w ? "· " + wName(w, lang) : ""}</span></span><span>{fee == null ? "—" : fee === 0 ? t.free : money(fee)}</span></div>

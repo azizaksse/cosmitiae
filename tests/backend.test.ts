@@ -1,20 +1,6 @@
-/// <reference types="vite/client" />
-import { convexTest } from "convex-test";
 import { expect, test, vi } from "vitest";
-import schema from "../convex/schema";
 import { api, internal } from "../convex/_generated/api";
-
-const modules = import.meta.glob("../convex/**/*.ts");
-
-async function setup() {
-  const t = convexTest(schema, modules);
-  await t.mutation(internal.maintenance.seed, {});
-  // owner (bypass node scrypt action: insert directly + session)
-  const memberId = await t.mutation(internal.auth.insertMember, { email: "o@x.dz", name: "Owner", role: "owner", passwordHash: "x" });
-  await t.mutation(internal.auth.createSession, { memberId, token: "tok" });
-  const sf = await t.query(api.catalog.storefront, {});
-  return { t, sf, token: "tok" };
-}
+import { setup } from "./helpers";
 
 test("storefront order → confirm → stock, customer, stats", async () => {
   const { t, sf, token } = await setup();

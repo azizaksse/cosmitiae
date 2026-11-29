@@ -144,8 +144,36 @@ function ApiKeys() {
   </>);
 }
 
+function LiveRates() {
+  const { t, can, ask, flash } = useAdmin(), R = useRun(), F = useFmt();
+  const s = useQ(api.rates.status, {}) as any;
+  const [busy, setBusy] = useState(false);
+  if (!s) return null;
+  const on = s.configured && s.enabled && s.wilayas > 0;
+  const refresh = () => {
+    setBusy(true);
+    R.a(api.rates.refreshNow, {}).then((r: any) => flash(F.fill(t.dl.liveState, { n: r.wilayas, at: F.dt(Date.now()) })), (e) => flash(errMsg(e), true)).finally(() => setBusy(false));
+  };
+  return (
+    <div className="box">
+      <h2>{t.dl.liveTitle}<span className={"st " + (on ? "delivered" : "cancelled")}>{on ? t.dl.liveOn : t.dl.liveOff}</span></h2>
+      <p className="muted" style={{ margin: "0 0 10px", fontSize: 14 }}>{s.configured ? t.dl.liveHelp : t.dl.liveNoKeys}</p>
+      {s.configured && <p style={{ margin: "0 0 10px", fontSize: 14 }}>{s.okAt ? F.fill(t.dl.liveState, { n: s.wilayas, at: F.dt(s.okAt) }) : t.dl.liveNever}</p>}
+      {s.error && <p style={{ margin: "0 0 10px", fontSize: 14, color: "var(--err)" }}>{F.fill(t.dl.liveError, { e: s.error })}</p>}
+      {on && s.manual > 0 && <p style={{ margin: "0 0 10px", fontSize: 14, color: "var(--err)" }}>{F.fill(t.dl.liveManual, { n: s.manual })}</p>}
+      {s.configured && can("settings") && (
+        <div className="acts">
+          <button className="abtn pri" type="button" disabled={busy} onClick={refresh}>{busy ? t.loading : <><Icon n="refresh" s={18} />{t.dl.liveRefresh}</>}</button>
+          <button className="abtn" type="button" onClick={() => R.runM(api.settings.update, { patch: { liveRates: !s.enabled } } as any).catch(() => {})}>{s.enabled ? t.dl.liveDisable : t.dl.liveEnable}</button>
+          {on && s.manual > 0 && <button className="abtn" type="button" onClick={() => ask().then((y) => { if (y) R.runM(api.shipping.clearManual, {}).catch(() => {}); })}>{t.dl.liveClear}</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Rates() {
-  const { t, lang, can, openDrawer } = useAdmin(), R = useRun();
+  const { t, lang, can, openDrawer } = useAdmin(), R = useRun(), F = useFmt();
   const d = useQ(api.shipping.rates, {}) as any;
   const [zone, setZone] = useState<Record<string, string> | null>(null);
   const [row, setRow] = useState<Record<string, { h: string; d: string }>>({});
@@ -156,7 +184,8 @@ function Rates() {
   const zones = t.dl.zones as Record<string, string>;
 
   return (<>
-    <div className="box">
+    <LiveRates />
+    <div className="box" style={{ marginTop: 14 }}>
       <h2>{t.dl.zoneDefaults}</h2>
       <div className="kpis" style={{ gridTemplateColumns: "repeat(3,minmax(0,1fr))" }}>
         {["A", "N", "S"].map((k) => (
@@ -181,11 +210,12 @@ function Rates() {
       <thead><tr><th>{t.cols.wilaya}</th><th>{t.dl.zone}</th><th>{t.cols.home}</th><th>{t.cols.desk}</th><th>{t.dl.communeRates}</th>{canSet && <th>{t.cols.action}</th>}</tr></thead>
       <tbody>{d.rows.map((r: any) => { const x = rv(r); return (
         <tr key={r.code} style={{ cursor: "default" }}>
-          <td>{(r.code < 10 ? "0" : "") + r.code} - {lang === "ar" ? r.nameAr : r.name}{r.custom && <> <span className="tag">{t.dl.custom}</span></>}</td>
+          <td>{(r.code < 10 ? "0" : "") + r.code} - {lang === "ar" ? r.nameAr : r.name}{r.custom && <> <span className="tag">{t.dl.custom}</span></>}{r.source === "live" && <> <span className="tag" style={{ color: "var(--teal)" }}>ZR · {t.dl.liveOn}</span></>}{r.source === "none" && <> <span className="tag" style={{ color: "var(--err)" }}>{t.dl.liveNone}</span></>}</td>
           <td>{zones[r.zone]}</td>
           <td><input type="number" value={x.h} placeholder={t.dl.notOffered} style={cell} disabled={!canSet} aria-label={t.cols.home} onChange={(e) => setRow({ ...row, [r.code]: { ...x, h: e.target.value } })} /></td>
           <td><input type="number" value={x.d} placeholder={t.dl.notOffered} style={cell} disabled={!canSet} aria-label={t.cols.desk} onChange={(e) => setRow({ ...row, [r.code]: { ...x, d: e.target.value } })} /></td>
           <td>
+            {r.liveCommunes > 0 && <span className="tag">{F.fill(t.dl.liveCommunes, { n: r.liveCommunes })}</span>}
             {r.communes.map((c: any) => (
               <span className="tag" key={c.commune}>{c.commune}: {c.home == null ? "—" : c.home} / {c.desk == null ? "—" : c.desk}
                 {canSet && <> <button type="button" aria-label={t.del} style={{ border: 0, background: "none", cursor: "pointer", color: "inherit" }} onClick={() => R.runM(api.shipping.setRate, { wilayaCode: r.code, commune: c.commune, home: null, desk: null, reset: true } as any).catch(() => {})}>×</button></>}
