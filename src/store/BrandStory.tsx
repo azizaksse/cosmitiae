@@ -1,5 +1,5 @@
 import boxImg from "../assets/brand-box.webp";
-import soapsImg from "../assets/brand-soaps.webp";
+import soapsImg from "../assets/brand-event.jpg";
 import { Sparkle } from "../lib/icons";
 import { SIGNATURE, SIGNATURE_BOX } from "./signature";
 import { useStore } from "./StoreContext";
@@ -11,7 +11,7 @@ export function BrandStory({ bare }: { bare?: boolean }) {
     <section className="sec" aria-label={t.brandTitle}><div className={bare ? undefined : "wrap"}>
       <div className="story rv">
         <div className="pics">
-          <img className="p1" src={soapsImg} alt={t.brandAlt1} width={864} height={1080} loading="lazy" decoding="async" />
+          <img className="p1" src={soapsImg} alt={t.brandAlt1} width={720} height={1280} loading="lazy" decoding="async" />
           <img className="p2" src={boxImg} alt={t.brandAlt2} width={990} height={1080} loading="lazy" decoding="async" />
           <Sparkle l="4%" t="6%" s={22} c="#E3C878" /><Sparkle l="90%" t="20%" s={16} c="#E3C878" cls="t2" />
         </div>
