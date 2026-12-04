@@ -53,6 +53,13 @@ export const CARRIER_KEY_FIELDS: Record<string, { label: string; fields: { key: 
       { key: "META_TEST_EVENT_CODE", label: "Test Event Code", optional: true },
     ],
   },
+  telegram: {
+    label: "Telegram",
+    fields: [
+      { key: "TELEGRAM_BOT_TOKEN", label: "Bot Token", placeholder: "123456789:ABC..." },
+      { key: "TELEGRAM_CHAT_ID", label: "Chat ID", placeholder: "123456789, -100...", optional: true },
+    ],
+  },
 };
 
 /** Get all carrier keys (admin only, masks secrets for display). */
@@ -116,12 +123,15 @@ export const save = mutation({
       for (const k of validKeys) {
         if (!cleaned[k] || cleaned[k].startsWith("••••")) cleaned[k] = old[k] || "";
       }
-      await ctx.db.patch(existing._id, { keys: cleaned, updatedAt: Date.now() });
+      // Keep values the system stores beside the editable fields (e.g. Telegram's join code).
+      await ctx.db.patch(existing._id, { keys: { ...old, ...cleaned }, updatedAt: Date.now() });
     } else {
       await ctx.db.insert("carrierKeys", { carrier, keys: cleaned, updatedAt: Date.now() });
     }
     // New ZR keys: show this account's prices right away.
     if (carrier === LIVE_CARRIER) await ctx.scheduler.runAfter(0, internal.rates.refresh, { force: true, desks: true });
+    // Telegram: point the bot at this backend so the invite link works.
+    if (carrier === "telegram") await ctx.scheduler.runAfter(0, internal.telegram.registerWebhook, {});
   },
 });
 

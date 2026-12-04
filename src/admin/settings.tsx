@@ -13,6 +13,7 @@ const KEY_FIELDS: Record<string, { label: string; fields: { key: string; label: 
   noest: { label: "NOEST Express", fields: [{ key: "NOEST_API_TOKEN", label: "API Token" }, { key: "NOEST_USER_GUID", label: "User GUID" }] },
   ecotrack: { label: "World Express (EcoTrack)", fields: [{ key: "ECOTRACK_BASE_URL", label: "Base URL", placeholder: "https://world-express.ecotrack.dz" }, { key: "ECOTRACK_TOKEN", label: "API Token" }, { key: "ECOTRACK_NAME", label: "Carrier Name", placeholder: "World Express", optional: true }] },
   meta: { label: "Meta Conversions API", fields: [{ key: "META_ACCESS_TOKEN", label: "Access Token" }, { key: "META_PIXEL_ID", label: "Pixel ID" }, { key: "META_TEST_EVENT_CODE", label: "Test Event Code", optional: true }] },
+  telegram: { label: "Telegram", fields: [{ key: "TELEGRAM_BOT_TOKEN", label: "Bot Token", placeholder: "123456789:ABC..." }, { key: "TELEGRAM_CHAT_ID", label: "Chat ID", placeholder: "123456789, -100...", optional: true }] },
 };
 
 /* ================= Delivery ================= */
@@ -131,6 +132,7 @@ function ApiKeys() {
                   />
                 </div>
               ))}
+              {carrier === "telegram" && hasKeys && <TelegramInvite />}
               <div className="acts">
                 <button className="abtn pri" type="button" disabled={saving[carrier]} onClick={() => saveCarrier(carrier)}>
                   {saving[carrier] ? t.loading : <><Icon n="check" s={18} />{t.save}</>}
@@ -142,6 +144,29 @@ function ApiKeys() {
       })}
     </div>
   </>);
+}
+
+/** Private link: whoever opens it in Telegram and presses Start receives the order alerts. */
+function TelegramInvite() {
+  const { lang, flash } = useAdmin();
+  const s = useQ(api.telegram.status, {});
+  const ar = lang === "ar";
+  if (!s) return null;
+  const copy = () => s.link && navigator.clipboard.writeText(s.link).then(() => flash(ar ? "تم نسخ الرابط" : "Lien copié"), () => {});
+  return (
+    <div className="f" style={{ background: "var(--bg2, #f6f7f6)", borderRadius: 10, padding: 12 }}>
+      <label style={{ fontSize: 14 }}>{ar ? "رابط الدعوة (خاص)" : "Lien d'invitation (privé)"}</label>
+      {s.link ? (
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <input readOnly value={s.link} dir="ltr" style={{ fontFamily: "monospace", fontSize: 13, flex: 1 }} onFocus={(e) => e.currentTarget.select()} />
+          <button className="abtn" type="button" onClick={copy}>{ar ? "نسخ" : "Copier"}</button>
+        </div>
+      ) : <span className="muted" style={{ fontSize: 13 }}>{ar ? "جاري التحضير… احفظي التوكن مرة أخرى إذا لم يظهر الرابط." : "En préparation… enregistrez à nouveau le token si le lien n'apparaît pas."}</span>}
+      <span className="muted" style={{ fontSize: 13 }}>
+        {ar ? `أرسلي هذا الرابط لمن تريدين أن تصله الطلبيات: يفتحه في تيليغرام ويضغط Start. (يستقبل الآن: ${s.chats})` : `Envoyez ce lien à qui doit recevoir les commandes : il l'ouvre dans Telegram et appuie sur Start. (Reçoivent : ${s.chats})`}
+      </span>
+    </div>
+  );
 }
 
 function LiveRates() {

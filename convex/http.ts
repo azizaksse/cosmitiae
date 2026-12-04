@@ -133,4 +133,16 @@ http.route({
   }),
 });
 
+/** Telegram bot webhook (registered when the Telegram keys are saved in the admin). */
+http.route({
+  path: "/telegram",
+  method: "POST",
+  handler: httpAction(async (ctx, req) => {
+    const secret = req.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+    const update = await req.json().catch(() => null);
+    const ok = secret && update ? await ctx.runAction(internal.telegram.onUpdate, { secret, update }) : false;
+    return new Response(null, { status: ok ? 200 : 401 });
+  }),
+});
+
 export default http;

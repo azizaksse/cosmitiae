@@ -36,6 +36,7 @@ import type * as settings from "../settings.js";
 import type * as shipping from "../shipping.js";
 import type * as stats from "../stats.js";
 import type * as stock from "../stock.js";
+import type * as telegram from "../telegram.js";
 import type * as wipe from "../wipe.js";
 
 import type {
@@ -73,6 +74,7 @@ declare const fullApi: ApiFromModules<{
   shipping: typeof shipping;
   stats: typeof stats;
   stock: typeof stock;
+  telegram: typeof telegram;
   wipe: typeof wipe;
 }>;
 

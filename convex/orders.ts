@@ -124,7 +124,10 @@ async function createOrderCore(ctx: MutationCtx, input: OrderInput, opts: { manu
     const ab = await ctx.db.query("abandoned").withIndex("by_draft", (q) => q.eq("draftId", input.draftId!)).unique();
     if (ab) await ctx.db.patch(ab._id, { status: "converted", orderId: id, updatedAt: now });
   }
-  if (!opts.manual) await ctx.scheduler.runAfter(0, internal.meta.sendOrderEvent, { orderId: id, event: "Lead" });
+  if (!opts.manual) {
+    await ctx.scheduler.runAfter(0, internal.meta.sendOrderEvent, { orderId: id, event: "Lead" });
+    await ctx.scheduler.runAfter(0, internal.telegram.notifyOrder, { orderId: id });
+  }
   return { ok: true, number, id, subtotal, shipping, total: subtotal + shipping, items };
 }
 
