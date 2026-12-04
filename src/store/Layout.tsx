@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigationType } from "react-router";
 import { DEMO } from "../lib/config";
 import { bump, cleanPhone } from "../lib/format";
 import { Icon, Logo } from "../lib/icons";
@@ -84,13 +84,21 @@ function Footer() {
   );
 }
 
-/** Scroll to #hash after navigation (content is rendered by then), otherwise to the top. */
+/**
+ * Scroll to #hash after navigation (content is rendered by then), otherwise to the top.
+ * A filter change on the same page (e.g. a category chip, which replaces ?cat=) keeps the scroll position.
+ */
 function ScrollManager() {
   const { pathname, search, hash } = useLocation();
+  const navType = useNavigationType();
+  const prevPath = useRef(pathname);
   useEffect(() => {
+    const samePage = prevPath.current === pathname;
+    prevPath.current = pathname;
     const el = hash && document.getElementById(hash.slice(1));
-    if (el) setTimeout(() => el.scrollIntoView(), 60); else window.scrollTo(0, 0);
-  }, [pathname, search, hash]);
+    if (el) setTimeout(() => el.scrollIntoView(), 60);
+    else if (!(samePage && navType === "REPLACE")) window.scrollTo(0, 0);
+  }, [pathname, search, hash]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
